@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CyGuard – Website Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070d1f;--side:#0a1226;--panel:#0d172e;--line:#18284a;--text:#e8edf9;--mute:#7e8db0;--accent:#4d5cff;--crit:#ff4d5e;--high:#ff8a3d;--med:#f4c430;--low:#22d3a6;
+--font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 500px at 70% -10%,#12214a 0,transparent 60%),var(--bg);color:var(--text);font-family:var(--font);font-size:13px;min-height:100vh}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px 22px}
+.logo b{font-size:18px;letter-spacing:.5px;display:block}.logo small{color:var(--mute);font-size:10px}
+.shield{width:34px;height:34px;border-radius:9px;background:#16275a;display:grid;place-items:center;color:#6c7bff;flex:none}
+nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:9px;color:#b8c3de;text-decoration:none;cursor:pointer;margin-bottom:4px}
+nav a:hover{background:#101d3a}nav a.on{background:#1a2f6b;color:#fff;box-shadow:inset 0 0 0 1px #2c4396}
+nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+.stay{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:16px;background:linear-gradient(135deg,#0f1c3d,#14275a)}
+.stay b{display:block;margin:8px 0 3px;font-size:13px}.stay span{color:var(--mute);font-size:11px}
+main{padding:14px 22px 26px;min-width:0}
+.top{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.url{flex:1;display:flex;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.url input{flex:1;min-width:0;background:none;border:0;color:var(--text);padding:12px 14px;font:inherit;outline:0}
+.url input::placeholder{color:#5d6c8f}
+.url:focus-within{border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border:0;color:#fff}
+.go{background:var(--accent);padding:0 22px;font-weight:600}.go:hover{background:#6471ff}
+.user{display:flex;align-items:center;gap:9px}.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6c7bff,#3b82f6)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.ttl{display:flex;gap:14px;align-items:center}.ttl .shield{width:42px;height:42px;border-radius:50%}
+h1{font-size:20px;font-weight:600}.sub{color:var(--mute);font-size:12px;margin-top:3px}
+.site{display:flex;gap:18px;align-items:center}.site .u{text-align:left}.site small{color:var(--mute);font-size:10.5px}
+.badge{padding:12px 20px;border-radius:10px;font-weight:600;border:1px solid;display:flex;gap:9px;align-items:center}
+.badge i{width:16px;height:16px;border-radius:50%;background:currentColor;display:inline-grid;place-items:center;color:#2a0b10;font-style:normal;font-size:11px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.ch{display:flex;gap:10px;align-items:center;margin-bottom:12px}.ch .ic{width:28px;height:28px;border-radius:50%;background:#14275a;display:grid;place-items:center;color:#6c7bff;font-size:13px}
+.ch b{font-size:14px;font-weight:600;display:block}.ch small{color:var(--mute);font-size:11px}
+.radar{display:block;margin:0 auto;width:100%;max-width:560px}
+.radar text{font-family:var(--font)}
+.sev{list-style:none;padding:0}
+.sev li{display:grid;grid-template-columns:14px 1fr auto 46px;gap:10px;align-items:center;padding:9px 0}
+.dot{width:11px;height:11px;border-radius:50%}
+.sev .n{font-weight:600;text-align:right}.sev .p{color:var(--mute);text-align:right}
+.alert{margin-top:14px;border:1px solid var(--line);background:#0a1530;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center}
+.alert p{font-size:11.5px;color:var(--mute);line-height:1.5}.alert strong{color:var(--crit);font-weight:500}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{color:var(--mute);font-weight:500;text-align:left;font-size:11px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid #12203f;vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:#101d3a}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:5px 12px;border-radius:6px;font-size:11.5px;font-weight:500;min-width:66px;text-align:center}
+.t-critical{background:#4a1a26;color:#ff6a78}.t-high{background:#4a2a1a;color:#ffa05c}.t-medium{background:#473d14;color:#f4d04a}.t-low{background:#10382f;color:#3be0b6}
+td.d{color:var(--mute);font-size:12px;max-width:340px;line-height:1.45}
+.fix{display:none;color:var(--text);margin-top:6px;font-size:11.5px}
+tr.open .fix{display:block}
+.risk{display:flex;gap:22px;align-items:center;margin-bottom:12px}
+.risk small{color:var(--mute);font-size:11.5px}.risk .lv{font-size:23px;font-weight:600;display:block;margin-top:4px}
+.sum{list-style:none;padding:0;font-size:12px;color:#c4cde3}
+.sum li{display:flex;align-items:center;gap:9px;padding:4px 0}.sum li span:last-child{margin-left:auto;font-weight:600}
+.dl{margin-top:14px;width:100%;background:var(--accent);padding:12px;border-radius:9px;font-weight:600}.dl:hover{background:#6471ff}
+.scan{opacity:.55;transition:opacity .2s}
+:focus-visible{outline:2px solid #8f9aff;outline-offset:2px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1a2f6b;border:1px solid #2c4396;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+@media(max-width:820px){.app{grid-template-columns:1fr}aside{flex-direction:row;align-items:center;overflow-x:auto;padding:10px}.logo{padding:0 10px 0 0}.stay{display:none}nav{display:flex}nav a{white-space:nowrap}.user span{display:none}main{padding:12px}.site{width:100%;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.view{display:none}.view.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.stat small{color:var(--mute);font-size:11.5px}.stat b{display:block;font-size:22px;font-weight:600;margin-top:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #12203f}.row:last-child{border:0}.row .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghost{background:#14275a;border:1px solid #243a78;padding:7px 12px;border-radius:8px;font-size:12px}.ghost:hover{background:#1a2f6b}.ghost.danger{color:#ff8a94;border-color:#5a2230;background:#2a1019}
+.tips{margin-top:18px;color:var(--mute);font-size:12px;line-height:1.6;padding:0;list-style:none}.tips li{padding:8px 0;border-top:1px solid #12203f}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select,.f input,.f select{background:#0a1530;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font:inherit}
+.tools input{flex:1;min-width:180px}.f input:focus,.tools input:focus{border-color:var(--accent);outline:0}
+.f{display:grid;gap:14px;max-width:560px}.f label{display:grid;gap:6px;color:var(--mute);font-size:12px}
+.f label.sw{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:13px;padding:10px 0;border-bottom:1px solid #12203f}
+.sw small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.f .sw input{appearance:none;width:40px;height:22px;border-radius:11px;background:#1a2a4f;position:relative;cursor:pointer;flex:none;border:0;padding:0}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--accent)}.sw input:checked::after{left:21px}
+.empty{color:var(--mute);padding:22px 0;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.cols{grid-template-columns:1fr}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><div class="shield"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><b>CYGUARD</b><small>Scan · Analyze · Stay Safe</small></div></div>
+  <nav>
+    <a data-nav><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+    <a data-nav class="on"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Website Analysis</a>
+    <a data-nav><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4"/></svg>Threat Radar</a>
+    <a data-nav><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Reports</a>
+    <a data-nav><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</a>
+  </nav>
+  <div class="stay"><div class="shield" style="width:30px;height:30px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><b>Stay Secure</b><span>Better analysis. Safer tomorrow.</span></div>
+</aside>
+<main>
+  <div class="top">
+    <label class="url"><input id="url" type="text" value="https://example.com" placeholder="Enter website URL (e.g. https://example.com)" aria-label="Website URL"><button class="go" id="analyze">Analyze</button></label>
+    <div class="user"><div class="av"></div><span>Auleen</span></div>
+  </div>
+  <div id="v-analysis" class="view">
+  <div class="head">
+    <div class="ttl"><div class="shield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><h1>Website Analysis</h1><div class="sub">Detailed analysis of potential threats found in your website</div></div></div>
+    <div class="site"><div class="u"><b id="site">https://example.com</b><br><small id="scanned">Last scan: Sep 15, 2026 · 14:32</small></div><div class="badge" id="badge"></div></div>
+  </div>
+  <div class="grid" id="dash">
+    <section class="card"><div class="ch"><div class="ic">◎</div><div><b>Threat Radar</b><small>Visual overview of detected threats and their severity</small></div></div><svg class="radar" id="radar" viewBox="0 0 560 400" role="img" aria-label="Threat radar chart"></svg></section>
+    <section class="card"><div class="ch"><div class="ic">⬡</div><b>Threat Severity</b></div><ul class="sev" id="sev"></ul><div class="alert"><span id="aic" style="color:var(--crit);font-size:22px">▲</span><p id="atxt"></p></div></section>
+    <section class="card"><div class="ch"><div class="ic" style="background:#4a1a26;color:#ff6a78">▲</div><div><b>Detected Threats</b><small>List of vulnerabilities found during the analysis</small></div></div><div class="tw"><table><thead><tr><th>#</th><th>Threat</th><th>Severity</th><th>Description</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+    <section class="card"><div class="ch"><div class="ic">⬡</div><b>Risk Summary</b></div>
+      <div class="risk"><svg id="ring" width="110" height="110" viewBox="0 0 110 110"></svg><div><small>Overall Risk Score</small><span class="lv" id="lv"></span></div></div>
+      <ul class="sum" id="sum"></ul><button class="dl" id="dl">Download Report</button></section>
+  </div>
+  </div>
+
+  <section class="view" id="v-home">
+    <div class="head"><div class="ttl"><div class="shield" style="width:42px;height:42px;border-radius:50%">⌂</div><div><h1 id="hi">Welcome back</h1><div class="sub">Here’s the security picture across your websites</div></div></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="grid2">
+      <section class="card"><div class="ch"><div class="ic" style="background:#4a1a26;color:#ff6a78">▲</div><div><b>Needs attention</b><small>Websites with the highest risk in their latest scan</small></div></div><div id="attn"></div></section>
+      <section class="card"><div class="ch"><div class="ic">◎</div><div><b>Quick scan</b><small>Check a website in seconds</small></div></div>
+        <label class="url"><input id="qurl" type="text" placeholder="https://yoursite.com" aria-label="Website to scan"><button class="go" id="qgo">Scan</button></label>
+        <ul class="tips"><li>Rotate API keys and tokens as soon as a scan flags them.</li><li>Parameterize every database query that touches user input.</li><li>Set security headers on every response, not just the home page.</li></ul></section>
+    </div>
+  </section>
+
+  <section class="view" id="v-reports">
+    <div class="head"><div class="ttl"><div class="shield" style="width:42px;height:42px;border-radius:50%">▤</div><div><h1>Reports</h1><div class="sub">Every scan you have run, newest first</div></div></div><button class="ghost" id="rnew">New scan</button></div>
+    <section class="card">
+      <div class="tools"><input id="rq" type="search" placeholder="Search websites" aria-label="Search reports"><select id="rl" aria-label="Filter by risk level"><option value="all">All risk levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select><button class="ghost" id="rcsv">Copy as CSV</button></div>
+      <div class="tw"><table><thead><tr><th>Website</th><th>Scanned</th><th>Risk</th><th>Critical &amp; high</th><th></th></tr></thead><tbody id="rrows"></tbody></table></div>
+    </section>
+  </section>
+
+  <section class="view" id="v-preferences">
+    <div class="head"><div class="ttl"><div class="shield" style="width:42px;height:42px;border-radius:50%">⚙</div><div><h1>Settings</h1><div class="sub">Manage your profile, alerts and scan schedule</div></div></div><button class="go" id="psave" style="padding:11px 22px;border-radius:9px">Save changes</button></div>
+    <div class="cols">
+      <section class="card"><div class="ch"><div class="ic">☺</div><b>Profile</b></div><div class="f">
+        <label>Display name<input id="pname" type="text" maxlength="40"></label>
+        <label>Email for alerts<input id="pemail" type="email" placeholder="you@company.com"></label></div></section>
+      <section class="card"><div class="ch"><div class="ic">◔</div><b>Scanning</b></div><div class="f">
+        <label>Scan schedule<select id="psch"><option value="manual">Manual only</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+        <label>Alert me for issues rated<select id="pth"><option value="critical">Critical only</option><option value="high">High and above</option><option value="medium">Medium and above</option></select></label></div></section>
+      <section class="card"><div class="ch"><div class="ic">🔔</div><b>Notifications</b></div><div class="f">
+        <label class="sw"><span>Critical alerts<small>Email me right away when a critical issue appears</small></span><input type="checkbox" id="pc"></label>
+        <label class="sw"><span>Weekly digest<small>A summary of every website every Monday</small></span><input type="checkbox" id="pd"></label>
+        <label class="sw"><span>Scan complete<small>Notify me when a scan finishes</small></span><input type="checkbox" id="pdone"></label></div></section>
+      <section class="card"><div class="ch"><div class="ic" style="background:#4a1a26;color:#ff6a78">!</div><div><b>Data</b><small>Reports are stored in this browser only</small></div></div><div class="f"><div><button class="ghost danger" id="pclear">Clear all reports</button></div></div></section>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const COL={critical:'#ff4d5e',high:'#ff8a3d',medium:'#f4c430',low:'#22d3a6'};
+const CATS=[{k:'Injection Attacks',a:-90},{k:'Cross-Site Scripting (XSS)',a:-18},{k:'Broken Authentication',a:54},{k:'Sensitive Data Exposure',a:126},{k:'Misconfiguration',a:198}];
+const THREATS=[
+ {n:'SQL Injection',c:0,d:'Potential SQL injection vulnerability detected in user input parameters.',f:'Use parameterized queries and validate all input server-side.'},
+ {n:'Command Injection',c:0,d:'Unsanitized input reaches a system command in the upload handler.',f:'Avoid shell calls; pass arguments as arrays and allow-list values.'},
+ {n:'Cross-Site Scripting (XSS)',c:1,d:'Reflected XSS found in search functionality.',f:'Encode output by context and add a strict Content-Security-Policy.'},
+ {n:'Sensitive Data Exposure',c:3,d:'Possible exposure of sensitive information (e.g., API keys, tokens).',f:'Move secrets to server-side storage and rotate exposed keys.'},
+ {n:'Weak Authentication',c:2,d:'Insufficient password policies and session handling.',f:'Enforce password rules, MFA, and short-lived session tokens.'},
+ {n:'Misconfiguration',c:4,d:'Security headers are missing or incorrectly configured.',f:'Set HSTS, X-Content-Type-Options, and frame protections.'}];
+let scores=[8.5,6.8,4.2,7.6,5.3];
+const sev=s=>s>=8?'critical':s>=6?'high':s>=4?'medium':'low';
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pt=(a,r)=>[280+r*Math.cos(a*Math.PI/180),200+r*Math.sin(a*Math.PI/180)];
+function radar(){
+ const R=130;let g='';
+ [.25,.5,.75,1].forEach(f=>{g+=`<polygon points="${CATS.map(c=>pt(c.a,R*f).join(',')).join(' ')}" fill="none" stroke="#1e3060" stroke-width="1"/>`});
+ CATS.forEach(c=>{g+=`<line x1="280" y1="200" x2="${pt(c.a,R)[0]}" y2="${pt(c.a,R)[1]}" stroke="#1e3060"/>`});
+ [['2.5',.25],['5',.5],['7.5',.75],['10',1]].forEach(([t,f])=>{g+=`<text x="284" y="${200-R*f+3}" fill="#4a5a82" font-size="8">${t}</text>`});
+ const P=scores.map((s,i)=>pt(CATS[i].a,R*s/10));
+ g+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="rgba(255,77,94,.28)" stroke="#ff4d5e" stroke-width="2"/>`;
+ P.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${COL[sev(scores[i])]}"/>`});
+ const L=[['middle',280,150,28],['start',420,170,0],['start',380,330,0],['end',180,330,0],['end',140,170,0]];
+ const pos=[[280,48,'middle'],[436,128,'start'],[394,330,'start'],[166,330,'end'],[124,128,'end']];
+ CATS.forEach((c,i)=>{const [x,y,an]=pos[i];g+=`<text x="${x}" y="${y}" text-anchor="${an}" fill="#c4cde3" font-size="11.5">${c.k}</text><text x="${x}" y="${y+18}" text-anchor="${an}" fill="${COL[sev(scores[i])]}" font-size="13" font-weight="600">${scores[i].toFixed(1)} / 10</text>`});
+ $('radar').innerHTML=g;
+}
+function render(){
+ radar();
+ const T=THREATS.map(t=>({...t,s:sev(scores[t.c])}));
+ const cnt={critical:0,high:0,medium:0,low:0};T.forEach(t=>cnt[t.s]++);
+ const tot=T.length;
+ $('sev').innerHTML=Object.keys(cnt).map(k=>`<li><span class="dot" style="background:${COL[k]}"></span><span>${cap(k)}</span><span class="n">${cnt[k]}</span><span class="p">(${Math.round(cnt[k]/tot*100)}%)</span></li>`).join('');
+ const avg=scores.reduce((a,b)=>a+b)/5,mx=Math.max(...scores),risk=Math.round((avg*.5+mx*.5)*10)/10;
+ const lvl=risk>=8?'Critical':risk>=6?'High':risk>=4?'Medium':'Low',lc=COL[lvl.toLowerCase()];
+ const b=$('badge');b.innerHTML=`<i>!</i>${lvl} Risk`;b.style.cssText=`color:${lc};border-color:${lc}55;background:${lc}18`;
+ $('aic').style.color=lc;
+ $('atxt').innerHTML=`This website has a <strong style="color:${lc}">${lvl.toLowerCase()} level of risk.</strong><br>${cnt.critical+cnt.high?'Immediate action is recommended to fix critical and high-severity issues.':'Review the remaining issues during your next maintenance window.'}`;
+ $('rows').innerHTML=T.map((t,i)=>`<tr tabindex="0"><td>${i+1}</td><td>${t.n}</td><td><span class="tag t-${t.s}">${cap(t.s)}</span></td><td class="d">${t.d}<div class="fix"><b>Fix:</b> ${t.f}</div></td></tr>`).join('');
+ const C=2*Math.PI*42;
+ $('ring').innerHTML=`<circle cx="55" cy="55" r="42" fill="none" stroke="#1a2a4f" stroke-width="10"/><circle cx="55" cy="55" r="42" fill="none" stroke="${lc}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*risk/10} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="58" text-anchor="middle" fill="#fff" font-size="22" font-weight="600" font-family="Inter,sans-serif">${risk.toFixed(1)}</text><text x="55" y="73" text-anchor="middle" fill="#7e8db0" font-size="10" font-family="Inter,sans-serif">/ 10</text>`;
+ $('lv').textContent=lvl;$('lv').style.color=lc;
+ $('sum').innerHTML=`<li><span class="dot" style="background:#6c7bff;width:9px;height:9px"></span><span>Total Threats</span><span>${tot}</span></li>`+Object.keys(cnt).map(k=>`<li><span class="dot" style="background:${COL[k]};width:9px;height:9px"></span><span>${cap(k)}</span><span>${cnt[k]}</span></li>`).join('');
+ window._sum=`CyGuard report for ${$('site').textContent}\nOverall risk: ${risk.toFixed(1)}/10 (${lvl})\n`+T.map((t,i)=>`${i+1}. ${t.n} – ${cap(t.s)}: ${t.d}`).join('\n');
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2400)}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function scan(){go('analysis');
+ let u=$('url').value.trim();
+ if(!u){toast('Enter a website URL to analyze');$('url').focus();return}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ $('dash').classList.add('scan');
+ setTimeout(()=>{
+  let h=hash(u);scores=CATS.map((_,i)=>{h=Math.imul(h^(h>>>13),1274126177)>>>0;return Math.round((1.5+(h%850)/100)*10)/10});
+  if(u==='https://example.com')scores=[8.5,6.8,4.2,7.6,5.3];
+  $('site').textContent=u;
+  const d=new Date();$('scanned').textContent='Last scan: '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  hist.unshift({url:u,ts:new Date(),scores:scores.slice()});saveHist();render();$('dash').classList.remove('scan');toast('Scan complete');
+ },700);
+}
+$('analyze').onclick=scan;
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')scan()});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)r.classList.toggle('open')});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr');if(r)r.classList.toggle('open')}});
+$('dl').onclick=()=>{
+ if(!window.jspdf){toast('PDF library did not load. Check your connection.');return}
+ const d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),M=48;
+ const risk=riskOf(scores),lvl=lvlOf(risk),RGB={critical:[220,53,69],high:[230,126,34],medium:[196,150,0],low:[22,160,133]};
+ const T=THREATS.map(t=>({...t,s:sev(scores[t.c])})),cnt={critical:0,high:0,medium:0,low:0};T.forEach(t=>cnt[t.s]++);
+ const site=$('site').textContent,when=$('scanned').textContent.replace('Last scan: ','').replace(' \u00b7 ',' at ');
+ let y=0;
+ d.setFillColor(10,18,38);d.rect(0,0,W,96,'F');
+ d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(22);d.text('CyGuard Security Report',M,46);
+ d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(170,185,215);d.text(site+'  |  Scanned '+when,M,70);
+ y=140;
+ d.setTextColor(120,130,150);d.setFontSize(10);d.text('Overall risk score',M,y-22);
+ d.setFont('helvetica','bold');d.setFontSize(34);d.setTextColor(...RGB[lvl.toLowerCase()]);d.text(risk.toFixed(1)+' / 10',M,y+12);
+ d.setFontSize(14);d.text(lvl+' risk',M+150,y+12);
+ y+=44;d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(60,70,90);
+ d.text(`${T.length} threats found:  ${cnt.critical} critical,  ${cnt.high} high,  ${cnt.medium} medium,  ${cnt.low} low`,M,y);
+ y+=14;d.setDrawColor(220,225,235);d.line(M,y,W-M,y);y+=28;
+ d.setFont('helvetica','bold');d.setFontSize(14);d.setTextColor(10,18,38);d.text('Detected threats',M,y);y+=26;
+ T.forEach((t,i)=>{
+  const desc=d.splitTextToSize(t.d,W-2*M-90),fix=d.splitTextToSize('Recommended fix: '+t.f,W-2*M-90),h=22+desc.length*13+fix.length*13+16;
+  if(y+h>H-M){d.addPage();y=M}
+  d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(10,18,38);d.text((i+1)+'. '+t.n,M,y);
+  d.setFillColor(...RGB[t.s]);d.roundedRect(W-M-70,y-11,70,17,3,3,'F');
+  d.setTextColor(255,255,255);d.setFontSize(9);d.text(cap(t.s),W-M-35,y+1,{align:'center'});
+  y+=18;d.setFont('helvetica','normal');d.setFontSize(10.5);d.setTextColor(70,80,100);d.text(desc,M+14,y);y+=desc.length*13+2;
+  d.setTextColor(20,30,60);d.text(fix,M+14,y);y+=fix.length*13+16;
+ });
+ const n=d.getNumberOfPages();
+ for(let p=1;p<=n;p++){d.setPage(p);d.setFontSize(9);d.setTextColor(150,160,180);d.text('CyGuard  |  Page '+p+' of '+n,W/2,H-24,{align:'center'})}
+ let host=site.replace(/^https?:\/\//,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
+ d.save('cyguard-report-'+(host||'site')+'.pdf');toast('PDF downloaded');
+};
+/* ---- pages ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const riskOf=s=>Math.round((s.reduce((a,b)=>a+b)/s.length*.5+Math.max(...s)*.5)*10)/10;
+const lvlOf=r=>r>=8?'Critical':r>=6?'High':r>=4?'Medium':'Low';
+const issuesOf=s=>THREATS.filter(t=>['critical','high'].includes(sev(s[t.c]))).length;
+const tag=l=>`<span class="tag t-${l.toLowerCase()}">${l}</span>`;
+let hist=[
+ {url:'https://example.com',ts:new Date('2026-09-15T14:32:00'),scores:[8.5,6.8,4.2,7.6,5.3]},
+ {url:'https://shop.northwind.dev',ts:new Date('2026-11-28T09:10:00'),scores:[3.1,4.4,2.2,5.0,3.8]},
+ {url:'https://blog.example.org',ts:new Date('2026-11-20T18:45:00'),scores:[2.4,3.0,1.8,2.9,4.1]},
+ {url:'https://app.fabrikam.io',ts:new Date('2026-11-11T07:20:00'),scores:[6.2,7.1,5.5,6.4,4.9]},
+ {url:'https://portal.contoso.id',ts:new Date('2026-10-30T13:05:00'),scores:[9.1,5.2,6.6,8.0,7.2]}];
+let prefs={name:'Auleen',email:'',critical:true,digest:true,done:false,schedule:'weekly',threshold:'high'};
+try{const p=JSON.parse(localStorage.getItem('cyg-prefs'));if(p)prefs={...prefs,...p};const h=JSON.parse(localStorage.getItem('cyg-hist'));if(Array.isArray(h))hist=h.map(x=>({...x,ts:new Date(x.ts)}))}catch(e){}
+function saveHist(){try{localStorage.setItem('cyg-hist',JSON.stringify(hist))}catch(e){}}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy is unavailable in this browser')}}
+function sumOf(h){const r=riskOf(h.scores);return `CyGuard report for ${h.url}\nScanned: ${fmt(h.ts)}\nOverall risk: ${r.toFixed(1)}/10 (${lvlOf(r)})\n`+THREATS.map((t,i)=>`${i+1}. ${t.n} – ${cap(sev(h.scores[t.c]))}: ${t.d}`).join('\n')}
+function openScan(h){scores=h.scores.slice();$('site').textContent=h.url;$('url').value=h.url;$('scanned').textContent='Last scan: '+fmt(h.ts);render();go('analysis')}
+function renderHome(){
+ $('hi').textContent='Welcome back, '+prefs.name;
+ const m=new Map();[...hist].sort((a,b)=>b.ts-a.ts).forEach(h=>{if(!m.has(h.url))m.set(h.url,h)});
+ const L=[...m.values()],has=L.length;
+ const avg=has?L.reduce((a,h)=>a+riskOf(h.scores),0)/L.length:0,open=L.reduce((a,h)=>a+issuesOf(h.scores),0);
+ const S=[['Websites monitored',has?L.length:'–'],['Open critical & high issues',has?open:'–'],['Average risk',has?avg.toFixed(1)+' / 10':'–'],['Last scan',has?fmt(L[0].ts).replace(' · ','<br>'):'–']];
+ $('stats').innerHTML=S.map(s=>`<div class="card stat"><small>${s[0]}</small><b${s[0]==='Last scan'?' style="font-size:15px;line-height:1.4"':''}>${s[1]}</b></div>`).join('');
+ const top=[...L].sort((a,b)=>riskOf(b.scores)-riskOf(a.scores)).slice(0,5);
+ $('attn').innerHTML=has?top.map(h=>{const r=riskOf(h.scores);return `<div class="row"><span class="w">${esc(h.url)}</span>${tag(lvlOf(r))}<b>${r.toFixed(1)}</b><button class="ghost" data-i="${hist.indexOf(h)}">View</button></div>`}).join(''):'<div class="empty">No scans yet. Run a quick scan to get started.</div>';
+}
+function renderReports(){
+ const q=$('rq').value.trim().toLowerCase(),lv=$('rl').value;
+ const rows=hist.map((h,i)=>({h,i,r:riskOf(h.scores)})).filter(x=>(!q||x.h.url.toLowerCase().includes(q))&&(lv==='all'||lvlOf(x.r)===lv)).sort((a,b)=>b.h.ts-a.h.ts);
+ $('rrows').innerHTML=rows.length?rows.map(({h,i,r})=>`<tr><td>${esc(h.url)}</td><td>${fmt(h.ts)}</td><td>${r.toFixed(1)} ${tag(lvlOf(r))}</td><td>${issuesOf(h.scores)}</td><td style="white-space:nowrap"><button class="ghost" data-a="view" data-i="${i}">View</button> <button class="ghost" data-a="copy" data-i="${i}">Copy</button> <button class="ghost danger" data-a="del" data-i="${i}">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No reports match. Scan a website to create one.</td></tr>';
+}
+function loadPrefs(){$('pname').value=prefs.name;$('pemail').value=prefs.email;$('pc').checked=prefs.critical;$('pd').checked=prefs.digest;$('pdone').checked=prefs.done;$('psch').value=prefs.schedule;$('pth').value=prefs.threshold;document.querySelector('.user span').textContent=prefs.name}
+const VIEWS=['home','analysis','reports','preferences'];
+function go(v){if(!VIEWS.includes(v))v='home';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(location.hash!=='#'+v){try{location.hash=v}catch(e){}}if(v==='home')renderHome();if(v==='reports')renderReports();window.scrollTo(0,0)}
+const NV=['home','analysis','radar','reports','preferences'];
+document.querySelectorAll('[data-nav]').forEach((a,i)=>{a.dataset.v=NV[i];a.tabIndex=0;const act=()=>{if(NV[i]==='radar'){go('analysis');$('radar').scrollIntoView({block:'center'})}else go(NV[i])};a.onclick=act;a.onkeydown=e=>{if(e.key==='Enter')act()}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('attn').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openScan(hist[+b.dataset.i])});
+$('rrows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,h=hist[i];if(b.dataset.a==='view')openScan(h);else if(b.dataset.a==='copy')copy(sumOf(h),'Report summary copied');else{hist.splice(i,1);saveHist();renderReports();toast('Report deleted')}});
+$('rq').oninput=renderReports;$('rl').onchange=renderReports;
+$('rnew').onclick=()=>{go('analysis');$('url').focus()};
+$('rcsv').onclick=()=>copy('Website,Scanned,Risk score,Level,Critical and high issues\n'+hist.map(h=>{const r=riskOf(h.scores);return [h.url,h.ts.toISOString(),r.toFixed(1),lvlOf(r),issuesOf(h.scores)].join(',')}).join('\n'),'CSV copied to clipboard');
+const quick=()=>{const v=$('qurl').value.trim();if(!v){toast('Enter a website URL to scan');$('qurl').focus();return}$('url').value=v;scan()};
+$('qgo').onclick=quick;$('qurl').addEventListener('keydown',e=>{if(e.key==='Enter')quick()});
+$('psave').onclick=()=>{const n=$('pname').value.trim(),m=$('pemail').value.trim();if(!n){toast('Enter a display name');return}if(m&&!/^\S+@\S+\.\S+$/.test(m)){toast('Enter a valid email address');return}prefs={name:n,email:m,critical:$('pc').checked,digest:$('pd').checked,done:$('pdone').checked,schedule:$('psch').value,threshold:$('pth').value};try{localStorage.setItem('cyg-prefs',JSON.stringify(prefs))}catch(e){}loadPrefs();toast('Settings saved')};
+let armed=0;$('pclear').onclick=function(){if(!armed){armed=1;this.textContent='Click again to confirm';setTimeout(()=>{armed=0;this.textContent='Clear all reports'},3500)}else{armed=0;hist=[];saveHist();this.textContent='Clear all reports';toast('All reports cleared')}};
+loadPrefs();render();go(location.hash.slice(1));
+</script>
+</body>
+</html>
